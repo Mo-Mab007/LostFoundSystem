@@ -13,6 +13,8 @@ import model.ItemStatus;
 import model.StatusEvent;
 import structures.HistoryList;
 import structures.MyList;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 public class HistoryService {
     private final HistoryList list = new HistoryList();
@@ -20,36 +22,90 @@ public class HistoryService {
 
     /** Event ITEM_ADDED for a new item. */
     public void recordItemAdded(Item item, String staffName) {
-        // TODO Rodina
+        String timestamp = LocalDateTime.now().format(
+    DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+);
+
+StatusEvent event = new StatusEvent(
+    nextEventId++,
+    item.getItemId(),
+    timestamp,
+    staffName,
+    "ITEM_ADDED",
+    "",
+    item.getStatus().name(),
+    item.getDescription()
+);
+
+list.addEvent(event);
     }
 
     /** Event STATUS_CHANGED with old and new status, who did it, and a note. */
     public void recordStatusChange(int itemId, ItemStatus oldStatus, ItemStatus newStatus,
                                    String actor, String note) {
-        // TODO Rodina
+        String timestamp = LocalDateTime.now().format(
+    DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+);
+
+StatusEvent event = new StatusEvent(
+    nextEventId++,
+    itemId,
+    timestamp,
+    actor,
+    "STATUS_CHANGED",
+    oldStatus.name(),
+    newStatus.name(),
+    note
+);
+
+list.addEvent(event);
     }
 
     /** Event for a claim action, e.g. action = "CLAIM_SUBMITTED", "CLAIM_VERIFIED", "CLAIM_REJECTED". */
     public void recordClaimAction(Claim claim, String action, String actor) {
-        // TODO Rodina
+        String timestamp = LocalDateTime.now().format(
+    DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+);
+
+String note = "Claim #" + claim.getClaimId()
+        + " by " + claim.getClaimantName()
+        + ": " + claim.getIdentifyingDetails();
+
+StatusEvent event = new StatusEvent(
+    nextEventId++,
+    claim.getItemId(),
+    timestamp,
+    actor,
+    action,
+    "",
+    claim.getStatus().name(),
+    note
+);
+
+ list.addEvent(event);
     }
 
     /** History of one item, oldest first. */
     public MyList<StatusEvent> getHistoryForItem(int itemId) {
-        // TODO Rodina
-        return new MyList<StatusEvent>();
+        
+    return list.getByItemId(itemId);
+
     }
 
     /** Every event in the order they were recorded. */
     public MyList<StatusEvent> getAllEvents() {
-        // TODO Rodina
-        return new MyList<StatusEvent>();
-    }
+    return list.getAllEvents();
+}
+        
+    
 
     /** Used by Mohamed at startup: add an event that already has an ID (do not change it). */
     public void addLoadedEvent(StatusEvent event) {
-        // TODO Rodina
-    }
+        list.addEvent(event);
+        if(event.getEventId()>=nextEventId){
+            nextEventId=event.getEventId()+1;
+    }}
+
 
     public int getNextEventId() { return nextEventId; }
 

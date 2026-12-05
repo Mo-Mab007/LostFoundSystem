@@ -5,6 +5,7 @@
  */
 package model;
 
+
 /** One entry in the history of an item (status change or claim action). */
 public class StatusEvent {
     private final int eventId;
