@@ -10,27 +10,76 @@ import model.StatusEvent;
 
 public class HistoryList {
 
-    // TODO Rodina: add your own private HistoryNode class (event, next) and head/tail fields.
+    private class HistoryNode {
+        StatusEvent event;
+        HistoryNode next;
 
-    /** Add an event at the END of the list (constant time using the tail pointer). */
+        HistoryNode(StatusEvent event) {
+            this.event = event;
+            this.next = null;
+        }
+    }
+
+    private HistoryNode head;
+    private HistoryNode tail;
+    private int size = 0;
+
     public void addEvent(StatusEvent event) {
-        // TODO Rodina
+        HistoryNode newNode = new HistoryNode(event);
+
+        if (head == null) {
+            head = newNode;
+            tail = newNode;
+        } else {
+            tail.next = newNode;
+            tail = newNode;
+        }
+
+        size++;
     }
 
-    /** All events of one item, oldest first. Empty list if none. */
+    /**
+     * All events of one item, oldest first.
+     * Empty list if no events match.
+     */
     public MyList<StatusEvent> getByItemId(int itemId) {
-        // TODO Rodina
-        return new MyList<StatusEvent>();
+        MyList<StatusEvent> result = new MyList<>();
+
+        HistoryNode current = head;
+
+        while (current != null) {
+            if (current.event.getItemId() == itemId) {
+                result.add(current.event);
+            }
+
+            current = current.next;
+        }
+
+        return result;
     }
 
-    /** All events in the order they were added. */
+    /**
+     * All events in the order they were added.
+     */
     public MyList<StatusEvent> getAll() {
-        // TODO Rodina
-        return new MyList<StatusEvent>();
+        MyList<StatusEvent> result = new MyList<>();
+
+        HistoryNode current = head;
+
+        while (current != null) {
+            result.add(current.event);
+            current = current.next;
+        }
+
+        return result;
     }
 
     public int size() {
-        // TODO Rodina
-        return 0;
+        return size;
+    }
+
+    public MyList<StatusEvent> getAllEvents() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getAllEvents'");
     }
 }
